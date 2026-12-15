@@ -2,7 +2,7 @@
 
 [Repository Guide](README.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **Last Updated:** 2026-12-08
+> **Last Updated:** 2026-12-16
 
 ## Table of Contents
 
@@ -96,6 +96,8 @@
 | W14 | 6/2, 6/4 | Threads and Multitasking | Homework 3 |
 | W15 | 6/9, 6/11 | Network & JDBC programming | Final exam<br>End of term |
 | W16 | 6/16, 6/18 | Final Exam | - |
+
+`Lec16` and `Lec17` are supplementary units on Swing components and graphics and on JDBC programming, which were planned in the syllabus but were not taught in class.
 
 ---
 

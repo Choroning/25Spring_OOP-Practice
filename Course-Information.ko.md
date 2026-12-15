@@ -2,7 +2,7 @@
 
 [레포지토리 안내](README.ko.md) | [English](Course-Information.md) | [한국어](Course-Information.ko.md)
 
-> **최종 수정일:** 2026-12-08
+> **최종 수정일:** 2026-12-16
 
 ## 목차
 
@@ -96,6 +96,8 @@
 | 14주차 | 6/2, 6/4 | Threads and Multitasking | 3차 과제 |
 | 15주차 | 6/9, 6/11 | Network & JDBC programming | 기말고사<br>종강 |
 | 16주차 | 6/16, 6/18 | 기말고사 | - |
+
+`Lec16`과 `Lec17`은 강의계획서에 계획된 Swing 컴포넌트와 그래픽, JDBC 프로그래밍의 주제이지만 수업에서 진행하지 않아 보충한 단원입니다.
 
 ---
 
