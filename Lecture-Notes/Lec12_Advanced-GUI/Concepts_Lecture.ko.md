@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-16
 
 > **학습 목표:**
 > 1. Swing 컴포넌트를 사용하여 GUI 애플리케이션을 구축할 수 있다
@@ -70,6 +70,8 @@ Java의 GUI 프로그램은 `javax.swing` 패키지와 `java.awt` 패키지의 �
 
 *표 1. AWT와 Swing의 비교*
 
+> **참고:** **Java 11 이후의 Java 데스크톱 툴킷.** AWT와 Swing은 JDK에 그대로 남아 있으며, Oracle의 2020년 클라이언트 로드맵은 둘을 모든 Java SE 릴리스에 걸친 Java SE의 핵심 기술로 규정한다 [1]. Oracle JDK에 함께 들어 있던 더 새로운 GUI 툴킷인 JavaFX는 Java 11(2018년)부터 JDK에 포함되지 않고, 오픈 소스 프로젝트 OpenJFX로 따로 배포된다 [1], [2], [3], [4]. 웹 브라우저가 1.2절의 `Applet`과 `JApplet` 클래스로 실행하던 GUI 프로그램인 애플릿은 완전히 제거되었다. 브라우저 플러그인과 애플릿 뷰어가 JDK 11에서 제거되었고 [2], Java 9에서 사용 중단(deprecated)되고 Java 17(2021년)에서 제거 예정으로 표시된 API 자체도 JDK 26(2026년)에서 JEP 504로 제거되었다 [4], [5]. AWT와 Swing의 나머지 부분은 이 제거의 영향을 받지 않았다 [4].
+
 ### 1.2 GUI 클래스 계층 구조
 
 ```mermaid
@@ -94,7 +96,7 @@ classDiagram
 
 *그림 1. AWT와 Swing의 GUI 클래스 계층*
 
-`Component`는 화면에 나타나는 모든 GUI 객체의 상위 클래스이고, `Container`는 다른 컴포넌트를 담을 수 있는 컴포넌트이다. `Font`, `Color`, `Graphics`처럼 컴포넌트가 아닌 AWT 클래스는 `Object`를 바로 상속한다. Swing의 최상위 창인 `JFrame`, `JDialog`, `JApplet`은 각각 AWT의 `Frame`, `Dialog`, `Applet`을 상속하고, 나머지 Swing 컴포넌트는 `Container`의 하위 클래스인 `JComponent`를 상속한다. `JComponent` 아래에서 `JTextField`, `JTextArea`, `JEditorPane`은 `JTextComponent`를 상속하고(`JPasswordField`는 `JTextField`의 하위 클래스), `JButton`, `JToggleButton`(그 아래 `JCheckBox`, `JRadioButton`), `JMenuItem`(그 아래 `JMenu`, `JCheckBoxMenuItem`, `JRadioButtonMenuItem`)은 `AbstractButton`을 상속한다. `Applet`과 `JApplet`은 Java 9부터 사용 중단(deprecated)되었다.
+`Component`는 화면에 나타나는 모든 GUI 객체의 상위 클래스이고, `Container`는 다른 컴포넌트를 담을 수 있는 컴포넌트이다. `Font`, `Color`, `Graphics`처럼 컴포넌트가 아닌 AWT 클래스는 `Object`를 바로 상속한다. Swing의 최상위 창인 `JFrame`, `JDialog`, `JApplet`은 각각 AWT의 `Frame`, `Dialog`, `Applet`을 상속하고, 나머지 Swing 컴포넌트는 `Container`의 하위 클래스인 `JComponent`를 상속한다. `JComponent` 아래에서 `JTextField`, `JTextArea`, `JEditorPane`은 `JTextComponent`를 상속하고(`JPasswordField`는 `JTextField`의 하위 클래스), `JButton`, `JToggleButton`(그 아래 `JCheckBox`, `JRadioButton`), `JMenuItem`(그 아래 `JMenu`, `JCheckBoxMenuItem`, `JRadioButtonMenuItem`)은 `AbstractButton`을 상속한다. `Applet`과 `JApplet`은 Java 9에서 사용 중단(deprecated)되었고 JDK 26에서 제거되었다 [4].
 
 ---
 
@@ -246,7 +248,7 @@ c.add(new JTextField(""));
 
 *표 2. 컨테이너별 기본 배치 관리자*
 
-Swing의 최상위 창(`JFrame`, `JDialog`, `JApplet` 등)에서 기본 배치 관리자가 적용되는 곳은 정확히는 그 창의 컨텐트팬이며, 컨텐트팬의 기본 배치 관리자는 BorderLayout이다. 따라서 `JApplet`의 컨텐트팬도 BorderLayout이고, 표의 FlowLayout은 AWT의 `Applet`에 해당한다.
+Swing의 최상위 창(`JFrame`, `JDialog`, JDK 25까지의 `JApplet` 등)에서 기본 배치 관리자가 적용되는 곳은 정확히는 그 창의 컨텐트팬이며, 컨텐트팬의 기본 배치 관리자는 BorderLayout이다. 따라서 `JApplet`의 컨텐트팬도 BorderLayout이었고, 표의 FlowLayout은 AWT의 `Applet`에 해당한다.
 
 ### 3.4 절대 위치 지정
 
@@ -796,7 +798,7 @@ class MyKeyListener extends KeyAdapter {
 
 ### 5.7 이벤트 디스패치 스레드
 
-2.1절의 참고 상자에서 Swing 컴포넌트를 이벤트 디스패치 스레드(EDT)에서 다루어야 한다고 했다. 그 이유와 동작을 자세히 보면 다음과 같다. 사용자가 버튼을 누르면 운영체제가 보낸 마우스 입력이 AWT의 **이벤트 큐(event queue)** 에 들어간다. EDT는 이 큐에서 이벤트를 하나씩 꺼내, 이벤트가 일어난 컴포넌트에 전달하고, 컴포넌트는 등록된 리스너의 메서드를 호출한다. 화면을 다시 그리는 요청도 같은 큐를 거친다. Swing의 이벤트 처리 코드는 모두 이 스레드에서 실행되며, 대부분의 Swing 객체 메서드는 스레드 안전하지 않아서 여러 스레드가 함께 호출하면 스레드 간섭이나 메모리 일관성 오류가 생길 수 있다 [1].
+2.1절의 참고 상자에서 Swing 컴포넌트를 이벤트 디스패치 스레드(EDT)에서 다루어야 한다고 했다. 그 이유와 동작을 자세히 보면 다음과 같다. 사용자가 버튼을 누르면 운영체제가 보낸 마우스 입력이 AWT의 **이벤트 큐(event queue)** 에 들어간다. EDT는 이 큐에서 이벤트를 하나씩 꺼내, 이벤트가 일어난 컴포넌트에 전달하고, 컴포넌트는 등록된 리스너의 메서드를 호출한다. 화면을 다시 그리는 요청도 같은 큐를 거친다. Swing의 이벤트 처리 코드는 모두 이 스레드에서 실행되며, 대부분의 Swing 객체 메서드는 스레드 안전하지 않아서 여러 스레드가 함께 호출하면 스레드 간섭이나 메모리 일관성 오류가 생길 수 있다 [6].
 
 ```mermaid
 flowchart LR
@@ -886,7 +888,7 @@ main ends                    on main
 2. `invokeAndWait(작업)`는 작업을 큐에 넣고, EDT가 그 작업을 끝낼 때까지 호출한 스레드를 기다리게 한다. 그래서 `main after invokeAndWait`는 작업 3 뒤에 출력된다. `invokeAndWait`를 EDT 안에서 호출하면 EDT가 자기 자신을 기다리게 되므로 `Error`가 발생한다.
 3. `doClick()`은 버튼을 누른 것과 같은 액션 이벤트를 만들고, 등록된 두 리스너를 같은 EDT에서 차례로 호출한다. OpenJDK의 Swing 구현은 리스너를 등록의 역순으로 호출하므로 나중에 등록한 B가 A보다 먼저 호출되었다. 이 순서는 API 명세가 정한 것이 아니므로, 리스너가 여럿일 때는 서로의 호출 순서에 의존하지 않도록 작성하는 것이 안전하다.
 
-이어지는 줄은 EDT를 막았을 때의 결과이다. 큐에 넣은 첫 작업이 `Thread.sleep(500)`으로 EDT를 0.5초 붙잡는 동안, 그 뒤에 넣은 작업은 실행되지 못하고 약 500밀리초를 기다렸다. 실제 프로그램에서 이렇게 기다리는 것은 마우스 클릭, 키 입력, 화면 다시 그리기 같은 모든 이벤트이다. EDT의 작업은 빨리 끝나야 하며, 그렇지 않으면 처리되지 못한 이벤트가 쌓여 사용자 인터페이스가 응답하지 않게 된다 [1]. 14강 5절의 주의 상자가 지적한, 액션 리스너 안에서 서버의 응답을 기다리는 클라이언트가 바로 이 상황이다.
+이어지는 줄은 EDT를 막았을 때의 결과이다. 큐에 넣은 첫 작업이 `Thread.sleep(500)`으로 EDT를 0.5초 붙잡는 동안, 그 뒤에 넣은 작업은 실행되지 못하고 약 500밀리초를 기다렸다. 실제 프로그램에서 이렇게 기다리는 것은 마우스 클릭, 키 입력, 화면 다시 그리기 같은 모든 이벤트이다. EDT의 작업은 빨리 끝나야 하며, 그렇지 않으면 처리되지 못한 이벤트가 쌓여 사용자 인터페이스가 응답하지 않게 된다 [6]. 14강 5절의 주의 상자가 지적한, 액션 리스너 안에서 서버의 응답을 기다리는 클라이언트가 바로 이 상황이다.
 
 ### 5.8 오래 걸리는 작업과 SwingWorker
 
@@ -901,7 +903,7 @@ main ends                    on main
 
 *표 6. SwingWorker의 주요 메서드와 실행되는 스레드*
 
-`SwingWorker`는 `doInBackground()`를 작업자 스레드에서, `process()`와 `done()`을 EDT에서 호출한다 [2]. 5.7절 출력의 뒷부분이 그 결과이다. 1부터 1,000,000까지의 합 500,000,500,000은 `SwingWorker-pool-1-thread-1`이라는 작업자 스레드에서 계산되었고, 중간 결과 `[50]`과 최종 결과는 EDT에서 처리되었다. 실제 프로그램이라면 `process()`에서 진행 막대(`JProgressBar`)를, `done()`에서 결과 레이블을 고친다. `execute()`는 작업을 시작시키고 바로 반환하므로 버튼의 액션 리스너에서 호출해도 EDT가 막히지 않는다.
+`SwingWorker`는 `doInBackground()`를 작업자 스레드에서, `process()`와 `done()`을 EDT에서 호출한다 [7]. 5.7절 출력의 뒷부분이 그 결과이다. 1부터 1,000,000까지의 합 500,000,500,000은 `SwingWorker-pool-1-thread-1`이라는 작업자 스레드에서 계산되었고, 중간 결과 `[50]`과 최종 결과는 EDT에서 처리되었다. 실제 프로그램이라면 `process()`에서 진행 막대(`JProgressBar`)를, `done()`에서 결과 레이블을 고친다. `execute()`는 작업을 시작시키고 바로 반환하므로 버튼의 액션 리스너에서 호출해도 EDT가 막히지 않는다.
 
 ### 5.9 리스너를 작성하는 방법의 비교
 
@@ -1163,5 +1165,10 @@ AWT와 Swing의 이벤트 관련 이름은 일정한 규칙을 따른다. 이벤
 
 ## 참고 문헌
 
-1. Oracle, "The Event Dispatch Thread," *The Java Tutorials: Creating a GUI With Swing, Concurrency in Swing*. https://docs.oracle.com/javase/tutorial/uiswing/concurrency/dispatch.html
-2. Oracle, "SwingWorker (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/SwingWorker.html
+1. D. Smith, "Java Client Roadmap Updates," *Inside Java*, May 13, 2020. https://inside.java/2020/05/13/javaclientroadmapupdate/
+2. Oracle, *Java Platform, Standard Edition Oracle JDK Migration Guide, Release 11*. https://docs.oracle.com/en/java/javase/11/migrate/index.html
+3. OpenJFX, "JavaFX." https://openjfx.io/
+4. P. Race, "So Long and Thanks for All the Applets," *Inside Java*, Dec. 3, 2025. https://inside.java/2025/12/03/applet-removal/
+5. Oracle, "Removed APIs," *Oracle JDK Migration Guide, Release 26*. https://docs.oracle.com/en/java/javase/26/migrate/removed-apis.html
+6. Oracle, "The Event Dispatch Thread," *The Java Tutorials: Creating a GUI With Swing, Concurrency in Swing*. https://docs.oracle.com/javase/tutorial/uiswing/concurrency/dispatch.html
+7. Oracle, "SwingWorker (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/SwingWorker.html

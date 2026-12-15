@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-19
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Build GUI applications using Swing components
@@ -70,6 +70,8 @@ GUI programs in Java are implemented with classes from the `javax.swing` and `ja
 
 *Table 1. Comparison of AWT and Swing*
 
+> **Note:** **Java desktop toolkits since Java 11.** AWT and Swing remain in the JDK, and Oracle's 2020 client roadmap describes them as core Java SE technologies across all Java SE releases [1]. JavaFX, a newer GUI toolkit that had shipped with the Oracle JDK, is no longer included as of Java 11 (2018) and is released separately as the open-source project OpenJFX [1], [2], [3], [4]. Applets, GUI programs that a web browser ran through the `Applet` and `JApplet` classes of Section 1.2, were removed altogether. The browser plug-in and the applet viewer were removed in JDK 11 [2], and the API itself, deprecated in Java 9 and marked for removal in Java 17 (2021), was removed in JDK 26 (2026) by JEP 504 [4], [5]. The rest of AWT and Swing was unaffected by that removal [4].
+
 ### 1.2 GUI Class Hierarchy
 
 ```mermaid
@@ -94,7 +96,7 @@ classDiagram
 
 *Figure 1. GUI class hierarchy of AWT and Swing*
 
-`Component` is the superclass of every GUI object that appears on the screen, and `Container` is a component that can hold other components. AWT classes that are not components, such as `Font`, `Color`, and `Graphics`, extend `Object` directly. The Swing top-level windows `JFrame`, `JDialog`, and `JApplet` extend the AWT classes `Frame`, `Dialog`, and `Applet`, and the other Swing components extend `JComponent`, a subclass of `Container`. Under `JComponent`, `JTextField`, `JTextArea`, and `JEditorPane` extend `JTextComponent` (`JPasswordField` is a subclass of `JTextField`), and `JButton`, `JToggleButton` (with `JCheckBox` and `JRadioButton` below it), and `JMenuItem` (with `JMenu`, `JCheckBoxMenuItem`, and `JRadioButtonMenuItem` below it) extend `AbstractButton`. `Applet` and `JApplet` have been deprecated since Java 9.
+`Component` is the superclass of every GUI object that appears on the screen, and `Container` is a component that can hold other components. AWT classes that are not components, such as `Font`, `Color`, and `Graphics`, extend `Object` directly. The Swing top-level windows `JFrame`, `JDialog`, and `JApplet` extend the AWT classes `Frame`, `Dialog`, and `Applet`, and the other Swing components extend `JComponent`, a subclass of `Container`. Under `JComponent`, `JTextField`, `JTextArea`, and `JEditorPane` extend `JTextComponent` (`JPasswordField` is a subclass of `JTextField`), and `JButton`, `JToggleButton` (with `JCheckBox` and `JRadioButton` below it), and `JMenuItem` (with `JMenu`, `JCheckBoxMenuItem`, and `JRadioButtonMenuItem` below it) extend `AbstractButton`. `Applet` and `JApplet` were deprecated in Java 9 and removed in JDK 26 [4].
 
 ---
 
@@ -246,7 +248,7 @@ Each container has a default layout manager, which `setLayout()` can change (for
 
 *Table 2. Default layout manager of each container*
 
-For Swing top-level windows (`JFrame`, `JDialog`, `JApplet`, and so on), the default layout manager applies precisely to the content pane of the window, and the default layout manager of a content pane is BorderLayout. The content pane of `JApplet` therefore also uses BorderLayout, and the FlowLayout in the table applies to the AWT `Applet`.
+For Swing top-level windows (`JFrame`, `JDialog`, `JApplet` through JDK 25, and so on), the default layout manager applies precisely to the content pane of the window, and the default layout manager of a content pane is BorderLayout. The content pane of `JApplet` therefore also used BorderLayout, and the FlowLayout in the table applies to the AWT `Applet`.
 
 ### 3.4 Absolute Positioning
 
@@ -796,7 +798,7 @@ Here `la` is the `HELLO` label and `FLYING_UNIT` is a constant set to 10.
 
 ### 5.7 The Event Dispatch Thread
 
-The note box of Section 2.1 stated that Swing components should be handled on the event dispatch thread (EDT). Its reason and workings, in more detail, are as follows. When a user presses a button, the mouse input sent by the operating system enters the AWT **event queue**. The EDT takes events from this queue one at a time and delivers each to the component where it occurred, and the component calls the methods of its registered listeners. Requests to repaint the screen go through the same queue. All Swing event-handling code runs on this thread, and most Swing object methods are not thread safe, so calling them from several threads risks thread interference or memory consistency errors [1].
+The note box of Section 2.1 stated that Swing components should be handled on the event dispatch thread (EDT). Its reason and workings, in more detail, are as follows. When a user presses a button, the mouse input sent by the operating system enters the AWT **event queue**. The EDT takes events from this queue one at a time and delivers each to the component where it occurred, and the component calls the methods of its registered listeners. Requests to repaint the screen go through the same queue. All Swing event-handling code runs on this thread, and most Swing object methods are not thread safe, so calling them from several threads risks thread interference or memory consistency errors [6].
 
 ```mermaid
 flowchart LR
@@ -886,7 +888,7 @@ The first part of the output shows the following.
 2. `invokeAndWait(task)` puts the task into the queue and makes the calling thread wait until the EDT finishes it. So `main after invokeAndWait` is printed after task 3. Calling `invokeAndWait` on the EDT itself would make the EDT wait for itself, so an `Error` is raised.
 3. `doClick()` creates the same action event as pressing the button and calls the two registered listeners in turn on the same EDT. The Swing implementation of OpenJDK calls listeners in the reverse order of registration, so B, registered later, was called before A. This order is not defined by the API specification, so when there are several listeners, it is safe to write them so that none depends on the order in which the others are called.
 
-The following line is the result of blocking the EDT. While the first queued task held the EDT for 0.5 seconds with `Thread.sleep(500)`, the task queued after it could not run and waited about 500 milliseconds. In a real program, what waits like this is every event: mouse clicks, key presses, and screen repaints. Tasks on the EDT must finish quickly; otherwise unhandled events back up and the user interface becomes unresponsive [1]. The client pointed out in the caution box of Lecture 14, Section 5, which waits for the server's reply inside an action listener, is exactly this situation.
+The following line is the result of blocking the EDT. While the first queued task held the EDT for 0.5 seconds with `Thread.sleep(500)`, the task queued after it could not run and waited about 500 milliseconds. In a real program, what waits like this is every event: mouse clicks, key presses, and screen repaints. Tasks on the EDT must finish quickly; otherwise unhandled events back up and the user interface becomes unresponsive [6]. The client pointed out in the caution box of Lecture 14, Section 5, which waits for the server's reply inside an action listener, is exactly this situation.
 
 ### 5.8 Long-Running Work and SwingWorker
 
@@ -901,7 +903,7 @@ Long-running work runs on a thread other than the EDT, and only the part that re
 
 *Table 6. The main methods of SwingWorker and the threads they run on*
 
-`SwingWorker` calls `doInBackground()` on a worker thread and `process()` and `done()` on the EDT [2]. The latter part of the output in Section 5.7 is the result. The sum 500,000,500,000 of 1 through 1,000,000 was computed on the worker thread named `SwingWorker-pool-1-thread-1`, and the intermediate result `[50]` and the final result were handled on the EDT. In a real program, `process()` would update a progress bar (`JProgressBar`) and `done()` a result label. `execute()` starts the work and returns at once, so calling it from a button's action listener does not block the EDT.
+`SwingWorker` calls `doInBackground()` on a worker thread and `process()` and `done()` on the EDT [7]. The latter part of the output in Section 5.7 is the result. The sum 500,000,500,000 of 1 through 1,000,000 was computed on the worker thread named `SwingWorker-pool-1-thread-1`, and the intermediate result `[50]` and the final result were handled on the EDT. In a real program, `process()` would update a progress bar (`JProgressBar`) and `done()` a result label. `execute()` starts the work and returns at once, so calling it from a button's action listener does not block the EDT.
 
 ### 5.9 Comparing Ways to Write Listeners
 
@@ -1163,5 +1165,10 @@ Knowing this rule, one can tell at once which events even an unfamiliar componen
 
 ## References
 
-1. Oracle, "The Event Dispatch Thread," *The Java Tutorials: Creating a GUI With Swing, Concurrency in Swing*. https://docs.oracle.com/javase/tutorial/uiswing/concurrency/dispatch.html
-2. Oracle, "SwingWorker (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/SwingWorker.html
+1. D. Smith, "Java Client Roadmap Updates," *Inside Java*, May 13, 2020. https://inside.java/2020/05/13/javaclientroadmapupdate/
+2. Oracle, *Java Platform, Standard Edition Oracle JDK Migration Guide, Release 11*. https://docs.oracle.com/en/java/javase/11/migrate/index.html
+3. OpenJFX, "JavaFX." https://openjfx.io/
+4. P. Race, "So Long and Thanks for All the Applets," *Inside Java*, Dec. 3, 2025. https://inside.java/2025/12/03/applet-removal/
+5. Oracle, "Removed APIs," *Oracle JDK Migration Guide, Release 26*. https://docs.oracle.com/en/java/javase/26/migrate/removed-apis.html
+6. Oracle, "The Event Dispatch Thread," *The Java Tutorials: Creating a GUI With Swing, Concurrency in Swing*. https://docs.oracle.com/javase/tutorial/uiswing/concurrency/dispatch.html
+7. Oracle, "SwingWorker (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/SwingWorker.html
