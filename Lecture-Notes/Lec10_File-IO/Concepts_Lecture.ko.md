@@ -2,7 +2,7 @@
 
 [레포지토리 안내](../../README.ko.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **최종 수정일:** 2026-11-27
+> **최종 수정일:** 2026-12-16
 
 > **학습 목표:**
 > 1. File 클래스와 JFileChooser로 파일을 지정하고 정보를 얻을 수 있다
@@ -1172,6 +1172,8 @@ Exception in thread "main" java.io.InvalidClassException: Account; local class i
 
 > **주의:** 역직렬화는 생성자를 거치지 않고 바이트열에서 객체를 만들므로, 생성자에서 하던 검사가 실행되지 않는다. 출처를 믿을 수 없는 데이터를 `readObject()`로 읽으면 잘못된 상태의 객체가 만들어지거나 보안 문제가 생길 수 있다. 다른 프로그램과 데이터를 주고받을 때는 텍스트 형식(CSV, JSON 등)이 더 안전하고 이식성이 높다.
 
+> **참고:** **역직렬화 필터와 레코드.** 위 주의 상자의 위험은 CWE-502(출처를 믿을 수 없는 데이터의 역직렬화)로 분류된 취약점 유형이며 [6], 들어오는 스트림의 내용이 어떤 객체가 만들어질지를 정하기 때문에 생긴다 [7]. Java 9(JEP 290)부터는 `ObjectInputStream`에 필터를 설정하여 역직렬화하기 전에 클래스를 거부할 수 있고 [7], [8], Java 17(JEP 415)부터는 JVM 전체에 적용되는 필터 팩토리가 스트림마다 필터를 고를 수 있다 [9]. 기본값으로 켜져 있는 필터는 없다 [7]. 레코드(9강 3.11절, Java 16부터 정식 기능)는 설계부터 더 안전하다. 역직렬화가 모든 컴포넌트를 인자로 받는 생성자인 정식 생성자(canonical constructor)를 호출하여 레코드를 만들므로, 그 생성자에 쓴 검사가 실행된다 [10].
+
 ### 5.3 직렬화와 상속
 
 `Serializable`을 구현한 클래스의 하위 클래스는 자동으로 직렬화할 수 있다. 반대로 하위 클래스만 `Serializable`이고 상위 클래스는 아니면, 상위 클래스에서 물려받은 필드는 저장되지 않는다. 역직렬화할 때 JVM은 `Serializable`이 아닌 가장 가까운 상위 클래스의 매개변수 없는 생성자를 호출하여 그 부분을 초기화한다.
@@ -1292,9 +1294,9 @@ false
 
 첫 두 줄은 6.1절의 경로 연산이다. `notes/./a/../todo.txt`에서 `.`을 지우고 `a/..`을 상쇄하면 `notes/todo.txt`가 된다. `normalize()`는 문자열만 다루므로 디렉터리 `a`가 실제로 있는지 확인하지 않는다.
 
-`Files.write(file, lines)`는 문자열 리스트의 각 원소를 한 줄로 써서 파일을 만들고, 이미 있으면 내용을 지우고 새로 쓴다. 세 줄의 바이트 수는 `buy milk`와 줄바꿈 9바이트, `write report`와 줄바꿈 13바이트, `call home`과 줄바꿈 10바이트를 더한 32바이트이다. `Files.readAllLines(file)`은 파일 전체를 줄의 리스트로 읽는다. 두 메서드는 인코딩을 지정하지 않으면 플랫폼 기본값과 관계없이 UTF-8을 쓴다 [6]. 이 메서드는 파일 전체를 메모리에 올리므로 큰 파일에는 맞지 않으며, API 문서도 큰 파일을 읽는 용도가 아니라고 밝힌다 [6].
+`Files.write(file, lines)`는 문자열 리스트의 각 원소를 한 줄로 써서 파일을 만들고, 이미 있으면 내용을 지우고 새로 쓴다. 세 줄의 바이트 수는 `buy milk`와 줄바꿈 9바이트, `write report`와 줄바꿈 13바이트, `call home`과 줄바꿈 10바이트를 더한 32바이트이다. `Files.readAllLines(file)`은 파일 전체를 줄의 리스트로 읽는다. 두 메서드는 인코딩을 지정하지 않으면 플랫폼 기본값과 관계없이 UTF-8을 쓴다 [11]. 이 메서드는 파일 전체를 메모리에 올리므로 큰 파일에는 맞지 않으며, API 문서도 큰 파일을 읽는 용도가 아니라고 밝힌다 [11].
 
-큰 파일은 `Files.lines(file)`로 읽는다. 이 메서드는 줄을 필요할 때 하나씩 읽어 오는 `Stream<String>`을 반환하므로 파일 전체를 메모리에 올리지 않는다. 반환된 스트림은 열린 파일을 붙잡고 있으므로 try-with-resources로 닫아야 한다 [6]. 위 코드는 `e`가 들어 있는 줄(`write report`, `call home`)을 세어 2를 출력한다. `Files.writeString(file, text, StandardOpenOption.APPEND)`는 기존 내용 뒤에 문자열을 덧붙이고, `Files.readString(file)`은 파일 전체를 문자열 하나로 읽는다.
+큰 파일은 `Files.lines(file)`로 읽는다. 이 메서드는 줄을 필요할 때 하나씩 읽어 오는 `Stream<String>`을 반환하므로 파일 전체를 메모리에 올리지 않는다. 반환된 스트림은 열린 파일을 붙잡고 있으므로 try-with-resources로 닫아야 한다 [11]. 위 코드는 `e`가 들어 있는 줄(`write report`, `call home`)을 세어 2를 출력한다. `Files.writeString(file, text, StandardOpenOption.APPEND)`는 기존 내용 뒤에 문자열을 덧붙이고, `Files.readString(file)`은 파일 전체를 문자열 하나로 읽는다.
 
 ### 6.3 디렉터리와 파일의 관리
 
@@ -1320,7 +1322,7 @@ false
 
 ### 6.5 디렉터리 트리의 순회
 
-`Files.list(dir)`는 디렉터리의 바로 아래 항목만 반환한다. 하위 디렉터리까지 모두 방문하려면 `Files.walk(start)`를 쓴다. 이 메서드는 시작 경로를 포함하여 그 아래의 모든 파일과 디렉터리를 깊이 우선으로 방문하는 `Stream<Path>`를 반환하며, `Files.lines()`처럼 열린 디렉터리를 붙잡고 있으므로 try-with-resources로 닫아야 한다 [6].
+`Files.list(dir)`는 디렉터리의 바로 아래 항목만 반환한다. 하위 디렉터리까지 모두 방문하려면 `Files.walk(start)`를 쓴다. 이 메서드는 시작 경로를 포함하여 그 아래의 모든 파일과 디렉터리를 깊이 우선으로 방문하는 `Stream<Path>`를 반환하며, `Files.lines()`처럼 열린 디렉터리를 붙잡고 있으므로 try-with-resources로 닫아야 한다 [11].
 
 ```java
 import java.io.IOException;
@@ -1504,4 +1506,9 @@ tree/src/util/Io.java  12 B
 3. Oracle, "DataOutputStream (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/DataOutputStream.html
 4. J. Gosling et al., "14.20.3 try-with-resources," *The Java Language Specification, Java SE 21 Edition*. https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3
 5. Oracle, "ObjectOutputStream (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectOutputStream.html
-6. Oracle, "Files (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+6. MITRE, "CWE-502: Deserialization of Untrusted Data," *Common Weakness Enumeration*. https://cwe.mitre.org/data/definitions/502.html
+7. Oracle, "Serialization Filtering," *Java Platform, Standard Edition Core Libraries, Release 17*. https://docs.oracle.com/en/java/javase/17/core/serialization-filtering1.html
+8. Oracle, *Java Platform, Standard Edition What's New in Oracle JDK 9, Release 9*. https://docs.oracle.com/javase/9/whatsnew/toc.htm
+9. Oracle, "Significant Changes in the JDK," *Oracle JDK Migration Guide, Release 17*. https://docs.oracle.com/en/java/javase/17/migrate/significant-changes-jdk-release.html
+10. Oracle, "1.13 Serialization of Records," *Java Object Serialization Specification, Java SE 21*. https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/serial-arch.html
+11. Oracle, "Files (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html

@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Concepts_Lecture.md) | [한국어](Concepts_Lecture.ko.md)
 
-> **Last Updated:** 2026-11-27
+> **Last Updated:** 2026-12-16
 
 > **Learning Objectives:**
 > 1. Specify files and obtain information about them with the File class and JFileChooser
@@ -1172,6 +1172,8 @@ If a class declares no `serialVersionUID`, the serialization runtime computes a 
 
 > **Caution:** Deserialization creates objects from a byte sequence without going through constructors, so checks done in the constructor are not executed. Reading data from an untrusted source with `readObject()` can create objects in invalid states or cause security problems. When exchanging data with other programs, text formats (CSV, JSON, and so on) are safer and more portable.
 
+> **Note:** **Deserialization filters and records.** The danger in the caution above is a catalogued vulnerability class, CWE-502 (deserialization of untrusted data) [6], because the incoming stream itself decides which objects are created [7]. Since Java 9 (JEP 290), a filter set on an `ObjectInputStream` can reject classes before they are deserialized [7], [8], and since Java 17 (JEP 415) a JVM-wide filter factory can choose the filter for each stream [9]. No filter is enabled by default [7]. A record (Lecture 9, Section 3.11; standard since Java 16) is safer by design: deserialization creates it by calling its canonical constructor, the one that takes all the components, so checks written in that constructor run [10].
+
 ### 5.3 Serialization and Inheritance
 
 A subclass of a class that implements `Serializable` can be serialized automatically. Conversely, if only the subclass is `Serializable` and its superclass is not, the fields inherited from the superclass are not stored. During deserialization the JVM calls the no-argument constructor of the nearest superclass that is not `Serializable` to initialize that part.
@@ -1292,9 +1294,9 @@ false
 
 The first two lines are the path operations of Section 6.1. Removing `.` from `notes/./a/../todo.txt` and cancelling `a/..` leaves `notes/todo.txt`. `normalize()` works only on the string, so it does not check whether directory `a` actually exists.
 
-`Files.write(file, lines)` creates a file by writing each element of a list of strings as one line, and if the file exists it erases the contents and writes anew. The byte count of the three lines is 9 bytes for `buy milk` and a newline, 13 bytes for `write report` and a newline, and 10 bytes for `call home` and a newline, 32 bytes in total. `Files.readAllLines(file)` reads the whole file as a list of lines. Without a specified encoding both methods use UTF-8, regardless of the platform default [6]. This method loads the whole file into memory and does not suit large files; the API documentation also states that it is not intended for reading large files [6].
+`Files.write(file, lines)` creates a file by writing each element of a list of strings as one line, and if the file exists it erases the contents and writes anew. The byte count of the three lines is 9 bytes for `buy milk` and a newline, 13 bytes for `write report` and a newline, and 10 bytes for `call home` and a newline, 32 bytes in total. `Files.readAllLines(file)` reads the whole file as a list of lines. Without a specified encoding both methods use UTF-8, regardless of the platform default [11]. This method loads the whole file into memory and does not suit large files; the API documentation also states that it is not intended for reading large files [11].
 
-Large files are read with `Files.lines(file)`. This method returns a `Stream<String>` that reads lines one at a time as they are needed, so the whole file is not loaded into memory. The returned stream holds an open file, so it must be closed with try-with-resources [6]. The code above counts the lines that contain `e` (`write report`, `call home`) and prints 2. `Files.writeString(file, text, StandardOpenOption.APPEND)` appends a string after the existing contents, and `Files.readString(file)` reads the whole file as one string.
+Large files are read with `Files.lines(file)`. This method returns a `Stream<String>` that reads lines one at a time as they are needed, so the whole file is not loaded into memory. The returned stream holds an open file, so it must be closed with try-with-resources [11]. The code above counts the lines that contain `e` (`write report`, `call home`) and prints 2. `Files.writeString(file, text, StandardOpenOption.APPEND)` appends a string after the existing contents, and `Files.readString(file)` reads the whole file as one string.
 
 ### 6.3 Managing Directories and Files
 
@@ -1320,7 +1322,7 @@ The methods of `File` often report failure only with `false` or `null`, leaving 
 
 ### 6.5 Walking a Directory Tree
 
-`Files.list(dir)` returns only the entries directly under a directory. To visit all subdirectories as well, use `Files.walk(start)`. This method returns a `Stream<Path>` that visits, depth first, the start path and every file and directory under it, and like `Files.lines()` it holds open directories, so it must be closed with try-with-resources [6].
+`Files.list(dir)` returns only the entries directly under a directory. To visit all subdirectories as well, use `Files.walk(start)`. This method returns a `Stream<Path>` that visits, depth first, the start path and every file and directory under it, and like `Files.lines()` it holds open directories, so it must be closed with try-with-resources [11].
 
 ```java
 import java.io.IOException;
@@ -1504,4 +1506,9 @@ Inside the lambda passed to `forEach`, the checked exception `IOException` throw
 3. Oracle, "DataOutputStream (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/DataOutputStream.html
 4. J. Gosling et al., "14.20.3 try-with-resources," *The Java Language Specification, Java SE 21 Edition*. https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3
 5. Oracle, "ObjectOutputStream (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectOutputStream.html
-6. Oracle, "Files (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+6. MITRE, "CWE-502: Deserialization of Untrusted Data," *Common Weakness Enumeration*. https://cwe.mitre.org/data/definitions/502.html
+7. Oracle, "Serialization Filtering," *Java Platform, Standard Edition Core Libraries, Release 17*. https://docs.oracle.com/en/java/javase/17/core/serialization-filtering1.html
+8. Oracle, *Java Platform, Standard Edition What's New in Oracle JDK 9, Release 9*. https://docs.oracle.com/javase/9/whatsnew/toc.htm
+9. Oracle, "Significant Changes in the JDK," *Oracle JDK Migration Guide, Release 17*. https://docs.oracle.com/en/java/javase/17/migrate/significant-changes-jdk-release.html
+10. Oracle, "1.13 Serialization of Records," *Java Object Serialization Specification, Java SE 21*. https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/serial-arch.html
+11. Oracle, "Files (Java SE 21 & JDK 21)," *Java Platform, Standard Edition 21 API Specification*. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
