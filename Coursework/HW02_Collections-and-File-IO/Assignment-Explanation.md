@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Assignment-Explanation.md) | [한국어](Assignment-Explanation.ko.md)
 
-> **Last Updated:** 2026-11-17
+> **Last Updated:** 2026-12-17
 
 > **Learning Objectives:**
 > 1. Interpret the structure of a binary file with a codebook and verify the restored result
@@ -24,8 +24,6 @@
 - [5. Q7: Comparing the Speed of Quicksort and Bubble Sort](#5-q7-comparing-the-speed-of-quicksort-and-bubble-sort)
   - [5.1 Experimental Design](#51-experimental-design)
   - [5.2 Measurements and Interpretation](#52-measurements-and-interpretation)
-- [Summary](#summary)
-- [Self-Check Questions](#self-check-questions)
 
 ---
 
@@ -312,70 +310,3 @@ The results of three runs with Java 24 on an Apple M2 Pro are as follows. Runnin
 Quicksort was more than 40 times faster in all three runs. The number of comparisons explains the difference. With $n$ elements, bubble sort makes at most $n(n-1)/2$ comparisons, and on a random array swaps continue almost to the end, so early termination does not help much. For $n = 10{,}000$ that is about 50 million. Quicksort makes about $2n \ln n$ comparisons on average, about 180,000. In terms of time complexity, bubble sort is $O(n^2)$ and quicksort is $O(n \log n)$ on average; when $n$ doubles, the time of bubble sort grows about four times and that of quicksort slightly more than twice.
 
 > **Caution:** The ratio of running times is not equal to the ratio of comparisons (about 270 times). Factors outside the algorithm, such as the cost of a single comparison and swap and the moment JIT compilation happens, also enter the time. The solution measures each sort only once, so repeating the measurement and averaging, swapping the order, and increasing the array size would make the evidence stronger. Also, as the qualifier "In general" suggests, quicksort with the last element as the pivot partitions lopsidedly on an already sorted array and becomes $O(n^2)$, and in that case bubble sort with early termination finishes after one pass ($n - 1$ comparisons) and is faster.
-
----
-
-<br>
-
-## Summary
-
-| Concept | Key Summary |
-|:-----|:-----|
-| Codebook and binary file | A binary file has no separators, so the value boundaries line up only when it is read in the codebook's order of types. |
-| `DataInputStream` | `readInt` reads 4 bytes, `readBoolean` 1, `readDouble` and `readLong` 8, and `readChar` 2, in big-endian order, and turns them into primitive values. |
-| Verifying the restoration | The sum of each type's count times its byte size, 273,711, equals the file size, and the counts and first values match the handout. |
-| Floating-point sums | The compensated summation of `DoubleStream.sum()` and a simple loop sum can differ in the last digits. |
-| Repeating input validation | Inside `while (true)`, the program breaks only when `matches("^[A-Za-z]+$")` is true, and Cancel (`null`) is handled as a normal exit. |
-| Fair measurement | Give copies of the same array to both algorithms, measure with `System.nanoTime()`, and check that the results are the same. |
-| Time complexity of the sorts | Bubble sort is $O(n^2)$ and quicksort is $O(n \log n)$ on average, and in the measurements at size 10,000 (Table 4) quicksort was more than 40 times faster. |
-
----
-
-<br>
-
-## Self-Check Questions
-
-1. **Byte boundaries:** If the first five lines of the codebook are `double`, `char`, `int`, `char`, and `double`, at which byte of `Q1.data` does the fifth value start (counting the first byte as byte 0)?
-
-   <details>
-   <summary>Answer</summary>
-
-   The first four values take 8 + 2 + 4 + 2 = 16 bytes, so it starts at byte 16.
-
-   </details>
-
-2. **Reading out of order:** If `Q1.data` is read from the start entirely with `readInt()`, ignoring the codebook, how many `int` values are read and what happens?
-
-   <details>
-   <summary>Answer</summary>
-
-   Since 273,711 = 4 × 68,427 + 3, 68,427 `int` values are read, and then the remaining 3 bytes cannot make an `int`, so `EOFException` occurs. The values read are also meaningless because they do not line up with the boundaries of the original values.
-
-   </details>
-
-3. **matches:** What happens when `  Minseok  ` (with leading and trailing spaces), `Min-seok`, and an empty string are each entered into the dialog of the Q4 solution?
-
-   <details>
-   <summary>Answer</summary>
-
-   `  Minseok  ` becomes `Minseok` through `trim()`, passes, and prints `Goodbye Minseok from the OOP World!`. `Min-seok` does not match the regular expression because of `-`, and the empty string does not match because `+` requires one or more letters, so each shows an error dialog and the name is asked again. Unlike Cancel, the empty string is not `null`, so the program does not end.
-
-   </details>
-
-4. **Fair comparison:** In the Q7 solution, what happens to the measurements if no copies are made and `quickSort(original, ...)` runs after `bubbleSort(original)`?
-
-   <details>
-   <summary>Answer</summary>
-
-   Quicksort receives an already sorted array. Partitioning with the last element as the pivot leaves all elements except the pivot on one side of a sorted array, so the comparisons grow to about $n(n-1)/2$, and at size 10,000 quicksort becomes more than ten times slower than on a random array (measured example: from about 1 ms to a little over 20 ms). The recursion depth also approaches $n$, so at size 100,000 a `StackOverflowError` occurs. The two algorithms are no longer compared on the same input, so the result is not evidence for the proposition.
-
-   </details>
-
-5. **Change with size:** If bubble sort took 50 ms at size 10,000, roughly how long would it be expected to take at size 20,000?
-
-   <details>
-   <summary>Answer</summary>
-
-   The number of comparisons is proportional to $n^2$, so doubling the size is expected to take about four times as long, around 200 ms. Actual values can deviate from this expectation because of factors such as caches and JIT.
-
-   </details>

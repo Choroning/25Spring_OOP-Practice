@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Assignment-Explanation.md) | [한국어](Assignment-Explanation.ko.md)
 
-> **Last Updated:** 2026-11-17
+> **Last Updated:** 2026-12-17
 
 > **Learning Objectives:**
 > 1. Count the frequencies of fixed-length substrings efficiently while reading a large text file once
@@ -26,8 +26,6 @@
   - [4.2 Processing Commands and Detecting Overflow](#42-processing-commands-and-detecting-overflow)
   - [4.3 The Client](#43-the-client)
   - [4.4 Results](#44-results)
-- [Summary](#summary)
-- [Self-Check Questions](#self-check-questions)
 
 ---
 
@@ -352,70 +350,3 @@ The screen of the server is as follows.
 The last command gives $95 \times 10^8 = 9{,}500{,}000{,}000$, which exceeds the int range, so the value stays at 95, both users are told that `User2` caused it, and both clients end. The server does not log rejected commands or overflows on its screen, and it keeps running after the connections close, accepting new clients.
 
 > **Note:** In the handout's example, user N enters `*100000000000` and an overflow occurs, but this solution also reads the operand with `Integer.parseInt`, so it rejects an operand beyond the int range with `[Declined] Invalid operand.`. Overflow is therefore detected, as in the run above, when a computation with an operand within the int range produces a result beyond the int range. Reading the operand with `Long.parseLong` and comparing only the result with the int range would behave like the handout's example.
-
----
-
-<br>
-
-## Summary
-
-| Concept | Key Summary |
-|:-----|:-----|
-| Index of a 5-mer | Turning bases into 2-bit codes (A 0, C 1, G 2, T 3) and forming a 10-bit integer with the first base in the highest place makes the index order the same as the lexicographic order of AAAAA-TTTTT. |
-| Rolling hash | The next index is `((index & 255) << 2) \| code`, computed in constant time, which is enough to count while reading the file only once. |
-| Handling N | A circular buffer and a count of N skip the windows containing N, and when all N have left, the index is recomputed from the five codes. |
-| Server threads | The main thread repeats `accept()`, and a `ClientHandler` thread per client processes commands. |
-| Shared data | The cumulative value uses `AtomicInteger`, the handler list `CopyOnWriteArrayList`, and the client number `incrementAndGet()` for thread safety. |
-| Detecting overflow | The result computed in `long` is compared with the maximum and minimum of int, and if it leaves the range, the value is kept and the responsible user is broadcast to all clients. |
-| The client's two threads | The main thread sends input, and the receiving thread receives responses and broadcasts, ending the client when an overflow message arrives. |
-
----
-
-<br>
-
-## Self-Check Questions
-
-1. **Computing an index:** What is the index of the 5-mer TACGA, and on which line of `Q1_output.txt` does it appear?
-
-   <details>
-   <summary>Answer</summary>
-
-   The codes are 3, 0, 1, 2, 0, so the index is $3 \cdot 256 + 0 \cdot 64 + 1 \cdot 16 + 2 \cdot 4 + 0 = 792$. Index 0 is the first line, so it appears on line 793.
-
-   </details>
-
-2. **Rolling update:** If the current window is GAGAT (index 547) and the next letter is C, what is the new index, and which 5-mer is it?
-
-   <details>
-   <summary>Answer</summary>
-
-   $547 \mathbin{\&} 255 = 35$, $35 \ll 2 = 140$, and $140 \mathbin{\vert} 1 = 141$. Since 141 = $0 \cdot 256 + 2 \cdot 64 + 0 \cdot 16 + 3 \cdot 4 + 1$, it is AGATC.
-
-   </details>
-
-3. **Number of windows skipped for N:** If a sequence of length $L$ has a single N in its middle, how many windows are not counted ($`L \ge 9`$, and the N is at least 4 letters from both ends)?
-
-   <details>
-   <summary>Answer</summary>
-
-   The five-letter windows containing the N are the five with the N in the first through fifth positions. Removing these 5 from the $L - 4$ windows in total leaves $L - 9$ windows to count.
-
-   </details>
-
-4. **Detecting overflow:** When the cumulative value is 2,000,000,000, how does the Q3 server respond to `+200000000`, `-200000000`, and `*-1`, each sent separately?
-
-   <details>
-   <summary>Answer</summary>
-
-   `+200000000` gives 2,200,000,000, which exceeds `Integer.MAX_VALUE`, so the value is kept and an overflow is broadcast. `-200000000` gives 1,800,000,000, within the range, so the response is `SUCCESS`. `*-1` gives -2,000,000,000, which is greater than `Integer.MIN_VALUE`, so it is also `SUCCESS`.
-
-   </details>
-
-5. **CopyOnWriteArrayList:** What problems can arise if the handler list is changed to an ordinary `ArrayList`?
-
-   <details>
-   <summary>Answer</summary>
-
-   If another thread changes the list through a connection or disconnection while one thread is broadcasting with `for (ClientHandler h : handlers)`, the iterator can detect the change and throw `ConcurrentModificationException`. In addition, `ArrayList` is not synchronized, so two threads adding at the same time can corrupt its internal state, for example by losing an element.
-
-   </details>

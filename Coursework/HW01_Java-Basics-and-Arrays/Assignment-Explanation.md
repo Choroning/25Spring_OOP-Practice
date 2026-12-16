@@ -2,7 +2,7 @@
 
 [Repository Guide](../../README.md) | [English](Assignment-Explanation.md) | [한국어](Assignment-Explanation.ko.md)
 
-> **Last Updated:** 2026-11-24
+> **Last Updated:** 2026-12-17
 
 > **Learning Objectives:**
 > 1. Validate input received through dialogs and `Scanner` and split it into the needed values
@@ -26,8 +26,6 @@
 - [9. Q7: Minimum Number of Bills](#9-q7-minimum-number-of-bills)
 - [10. Q8: Sum of the Real Numbers in a Sentence](#10-q8-sum-of-the-real-numbers-in-a-sentence)
 - [11. Q9: Identifying the Season of a Date](#11-q9-identifying-the-season-of-a-date)
-- [Summary](#summary)
-- [Self-Check Questions](#self-check-questions)
 
 ---
 
@@ -463,82 +461,3 @@ String season = switch (month) {
 | `2025-13-01` | `Invalid date format. Please use YYYY-MM-DD.` |
 
 *Table 9. Results of the Q9 solution*
-
----
-
-<br>
-
-## Summary
-
-| Concept | Key Summary |
-|:-----|:-----|
-| Case rule of Q1 | Reverse the word, make it all lowercase, and capitalize the first character only when it is a letter. |
-| Splitting the input | `split("/")` and `trim()` separate the name and the ID (or the date of birth, or the rows), and a wrong format prints a hint and ends. |
-| Value of a digit character | `ch - '0'` turns a digit character into its integer value. |
-| Comparing dates | Today's date is set to midnight with `format` and `parse`, and the difference of `getTime()` divided by the milliseconds in a day gives the number of days. |
-| Strict date parsing | With `setLenient(false)`, a date such as `2025-02-30` becomes `ParseException`. |
-| Computing the age | Subtract field by field, then fix negative fields by borrowing from larger units, using the length of the previous month when borrowing days. |
-| Row and column sums | Adding each element to the row sum, column sum, and total when it is read finishes the work in a single nested loop. |
-| Minimum number of bills | A greedy algorithm takes quotients and remainders from the largest unit down, and it gives the minimum count because each unit is a multiple of the unit below. |
-| Real numbers in a sentence | `Matcher.find()` finds the parts matching the regular expression `\d+(?:\.\d+)?` one after another, and they are added. |
-| Identifying the season | `Calendar.MONTH + 1` is mapped to seasons by multi-value `case` labels of a `switch` expression. |
-
----
-
-<br>
-
-## Self-Check Questions
-
-1. **Case rule:** What does the Q1 solution print for the input `I love JAVA 17!`?
-
-   <details>
-   <summary>Answer</summary>
-
-   `I Evol Avaj !71`. In lowercase the input is `i love java 17!`, and reversing each word gives `i`, `evol`, `avaj`, and `!71`. Only the first three words, which start with a letter, have their first letter capitalized, and the last word, which starts with `!`, stays as it is.
-
-   </details>
-
-2. **Borrowing in the age:** In the Q4 solution, if the current time is 2024-03-01 00:00:00 and the date of birth is 2000-01-31, what age is printed?
-
-   <details>
-   <summary>Answer</summary>
-
-   The field-by-field differences are 24 years, 2 months, and -30 days. The days are negative, so `nowCal` moves to February 2024 and its 29 days are added, giving -1 day, and the months become 1. The solution borrows days only once, so the days stay at -1 and it prints `24 Yrs  1 Mons -1 Days  0 hrs  0 min  0 sec`. This happens when the previous month is shorter than the day of birth (the 31st); repeating the borrowing of another month while the days are still negative corrects the result to 24 years, 0 months, and 30 days.
-
-   </details>
-
-3. **Greedy algorithm:** For the input 186760, which units does the Q7 solution print, and how many of each?
-
-   <details>
-   <summary>Answer</summary>
-
-   Three 50000-won bills (150000, leaving 36760), three 10000-won bills (6760), one 5000-won bill (1760), one 1000-won bill (760), one 500-won coin (260), two 100-won coins (60), one 50-won coin (10), and one 10-won coin, 13 pieces in total.
-
-   </details>
-
-4. **Condition for the greedy algorithm:** In a country whose units are 1, 5, and 12, does the greedy algorithm give the minimum count for 15?
-
-   <details>
-   <summary>Answer</summary>
-
-   It does not. The greedy algorithm pays 12 + 1 + 1 + 1, four pieces, but 5 + 5 + 5 uses only three. The condition that each unit is a multiple of the unit below breaks because 12 is not a multiple of 5.
-
-   </details>
-
-5. **Regular expression:** For the input `x1.2.3y45`, which numbers does the Q8 solution add?
-
-   <details>
-   <summary>Answer</summary>
-
-   It adds `1.2`, `3`, and `45` and prints `1.2 + 3 + 45 = 49.2`. `find()` finds `1.2` from the first position, skips the following `.`, which is not a digit, finds `3`, and finally finds `45`.
-
-   </details>
-
-6. **Strict mode:** In the Q3 solution, if `sdf.setLenient(false)` is removed and today is 2025-03-31, what is the result for the input `2025-02-30`?
-
-   <details>
-   <summary>Answer</summary>
-
-   Lenient parsing rolls February 30 over to March 2, two days after February 28, so no error occurs; March 2 is 29 days before March 31, so `29 day(s) have passed.` is shown.
-
-   </details>
